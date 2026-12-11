@@ -3,7 +3,8 @@
 A website for a sorority/fraternity treasurer to track who has paid dues.
 
 **Features**
-- Member list (name, email, phone, amount owed)
+- Member list (name, email, phone, active member or PNM)
+- Set dues amounts once; new members get them automatically
 - Dashboard with a progress bar, total collected, and one-click "Mark paid"
 - Payment plans (pay in 2, 3 or 4 parts)
 - "Send reminder" opens a ready-made email (or text)

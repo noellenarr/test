@@ -38,3 +38,19 @@ create policy "own payments" on public.dues_payments
   for all to authenticated
   using ((select auth.uid()) = owner)
   with check ((select auth.uid()) = owner);
+
+-- Member types (active / PNM) and per-chapter dues amounts
+alter table public.dues_members
+  add column if not exists member_type text not null default 'active'
+  check (member_type in ('active','pnm'));
+
+create table if not exists public.dues_settings (
+  owner         uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  active_amount numeric(10,2) not null default 350 check (active_amount >= 0),
+  pnm_amount    numeric(10,2) not null default 350 check (pnm_amount >= 0),
+  updated_at    timestamptz not null default now()
+);
+alter table public.dues_settings enable row level security;
+drop policy if exists "own settings" on public.dues_settings;
+create policy "own settings" on public.dues_settings for all to authenticated
+  using ((select auth.uid()) = owner) with check ((select auth.uid()) = owner);

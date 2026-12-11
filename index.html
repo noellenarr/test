@@ -3,24 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chapter Dues Tracker</title>
+  <title>dues. | Chapter Dues Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="no-print">
-    <h1>Chapter Dues Tracker</h1>
-    <button id="logout" class="link hidden">Log out</button>
+    <div class="logo">dues<span>.</span></div>
+    <button id="logout" class="ghost hidden">Log out</button>
   </header>
 
   <!-- Login -->
-  <section id="auth-view" class="card narrow hidden">
-    <h2>Officer login</h2>
-    <form id="auth-form">
+  <section id="auth-view" class="hidden">
+    <div class="hero">
+      <h1>Chapter dues,<br>without the chaos.</h1>
+      <p class="muted">Track who paid, send reminders, and print the advisor report in one place.</p>
+    </div>
+    <form id="auth-form" class="card narrow">
+      <h2>Officer login</h2>
       <label>Email <input type="email" id="auth-email" required></label>
       <label>Password <input type="password" id="auth-password" minlength="6" required></label>
       <div class="row">
         <button type="submit" data-mode="login">Log in</button>
-        <button type="submit" data-mode="signup" class="secondary">Sign up</button>
+        <button type="submit" data-mode="signup" class="outline">Sign up</button>
       </div>
       <p id="auth-msg" class="msg"></p>
     </form>
@@ -28,55 +35,96 @@
 
   <main id="app-view" class="hidden">
     <!-- Dashboard -->
-    <section class="card no-print">
-      <h2>Dashboard</h2>
+    <section class="no-print">
+      <p class="eyebrow">Overview</p>
       <div class="stats">
-        <div><span id="stat-collected">$0</span><small>collected</small></div>
-        <div><span id="stat-total">$0</span><small>total dues</small></div>
-        <div><span id="stat-paid">0 / 0</span><small>members paid in full</small></div>
+        <div class="stat card dark"><small>Collected</small><span id="stat-collected">$0</span></div>
+        <div class="stat card"><small>Total dues</small><span id="stat-total">$0</span></div>
+        <div class="stat card"><small>Still owed</small><span id="stat-owed">$0</span></div>
+        <div class="stat card"><small>Paid in full</small><span id="stat-paid">0 / 0</span></div>
       </div>
-      <div class="bar"><div id="bar-fill"></div></div>
-      <p id="bar-label" class="center"></p>
+      <div class="card">
+        <div class="row between">
+          <strong id="bar-pct">0%</strong>
+          <span class="muted" id="bar-label"></span>
+        </div>
+        <div class="bar"><div id="bar-fill"></div></div>
+      </div>
     </section>
 
-    <!-- Add member -->
-    <section class="card no-print">
-      <h2>Add member</h2>
-      <form id="member-form" class="grid">
-        <label>Name <input id="m-name" required></label>
-        <label>Email <input id="m-email" type="email"></label>
-        <label>Phone (for texts) <input id="m-phone" type="tel"></label>
-        <label>Amount owed ($) <input id="m-amount" type="number" min="0" step="0.01" required></label>
-        <label>Payment plan
-          <select id="m-plan">
-            <option value="1">Pay in full</option>
-            <option value="2">2 payments</option>
-            <option value="3">3 payments</option>
-            <option value="4">4 payments</option>
-          </select>
-        </label>
-        <button type="submit">Add member</button>
-      </form>
-    </section>
+    <div class="two-col no-print">
+      <!-- Dues amounts -->
+      <section class="card">
+        <h2>Dues amounts</h2>
+        <p class="muted small">New members get these amounts automatically.</p>
+        <form id="settings-form">
+          <div class="row">
+            <label class="grow">Active member ($) <input id="s-active" type="number" min="0" step="0.01" required></label>
+            <label class="grow">PNM ($) <input id="s-pnm" type="number" min="0" step="0.01" required></label>
+          </div>
+          <label class="check"><input type="checkbox" id="s-apply"> Also update everyone already on the list</label>
+          <button type="submit">Save amounts</button>
+          <p id="settings-msg" class="msg"></p>
+        </form>
+      </section>
+
+      <!-- Add member -->
+      <section class="card">
+        <h2>Add member</h2>
+        <form id="member-form">
+          <label>Name <input id="m-name" required></label>
+          <div class="row">
+            <label class="grow">Email <input id="m-email" type="email"></label>
+            <label class="grow">Phone <input id="m-phone" type="tel"></label>
+          </div>
+          <div class="row">
+            <label class="grow">Type
+              <select id="m-type">
+                <option value="active">Active member</option>
+                <option value="pnm">PNM (potential new member)</option>
+              </select>
+            </label>
+            <label class="grow">Payment plan
+              <select id="m-plan">
+                <option value="1">Pay in full</option>
+                <option value="2">2 payments</option>
+                <option value="3">3 payments</option>
+                <option value="4">4 payments</option>
+              </select>
+            </label>
+          </div>
+          <div class="row between">
+            <span class="muted" id="m-preview"></span>
+            <button type="submit">Add member</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <!-- Member list -->
     <section class="card no-print">
       <div class="row between">
-        <h2>Members</h2>
-        <div class="row">
-          <select id="filter">
-            <option value="all">All</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="paid">Paid</option>
-          </select>
-          <button id="print-btn" class="secondary">Print advisor report</button>
+        <h2>Members <span class="count" id="member-count"></span></h2>
+        <button id="print-btn" class="outline">Print advisor report</button>
+      </div>
+      <div class="row toolbar">
+        <input id="search" type="search" placeholder="Search by name..." class="grow">
+        <div class="tabs" id="status-tabs">
+          <button class="tab active" data-status="all">All</button>
+          <button class="tab" data-status="unpaid">Owes</button>
+          <button class="tab" data-status="paid">Paid</button>
+        </div>
+        <div class="tabs" id="type-tabs">
+          <button class="tab active" data-type="all">Everyone</button>
+          <button class="tab" data-type="active">Actives</button>
+          <button class="tab" data-type="pnm">PNMs</button>
         </div>
       </div>
       <p id="list-msg" class="msg"></p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Name</th><th>Owed</th><th>Paid</th><th>Plan</th><th>Status</th><th></th></tr>
+            <tr><th>Name</th><th>Type</th><th>Paid</th><th>Plan</th><th>Status</th><th></th></tr>
           </thead>
           <tbody id="member-rows"></tbody>
         </table>
@@ -85,11 +133,11 @@
 
     <!-- Printable advisor report (only shows when printing) -->
     <section id="report" class="print-only">
-      <h2>Dues Report for Chapter Advisor</h2>
+      <h1>Dues Report</h1>
       <p id="report-date"></p>
       <p id="report-summary"></p>
       <table>
-        <thead><tr><th>Name</th><th>Email</th><th>Owed</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+        <thead><tr><th>Name</th><th>Type</th><th>Email</th><th>Owed</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
         <tbody id="report-rows"></tbody>
       </table>
     </section>
