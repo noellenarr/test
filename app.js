@@ -211,6 +211,36 @@ $("member-form").addEventListener("submit", async (e) => {
 
 $("search").addEventListener("input", render);
 $("print-btn").addEventListener("click", () => window.print());
+$("csv-btn").addEventListener("click", downloadCsv);
+
+// Advisor report as a .csv file that opens in Excel or Google Sheets.
+function downloadCsv() {
+  const cell = (v) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const header = ["Name", "Type", "Email", "Phone", "Amount Owed", "Paid", "Balance",
+                  "Payment Plan", "Parts Paid", "Status"];
+  const rows = members.map((m) => {
+    const i = infoFor(m);
+    return [
+      m.name, typeName(m.member_type), m.email, m.phone,
+      i.owed.toFixed(2), i.paid.toFixed(2), i.balance.toFixed(2),
+      i.parts === 1 ? "In full" : `${i.parts} payments`,
+      i.parts === 1 ? "" : `${Math.min(i.partsPaid, i.parts)} of ${i.parts}`,
+      { paid: "Paid", partial: "Partial", unpaid: "Unpaid" }[i.status],
+    ];
+  });
+  const csv = [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+
+  // The "\uFEFF" at the start helps Excel read the file correctly.
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `dues-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 function setupTabs(containerId, onPick) {
   $(containerId).addEventListener("click", (e) => {

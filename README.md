@@ -8,7 +8,7 @@ A website for a sorority/fraternity treasurer to track who has paid dues.
 - Dashboard with a progress bar, total collected, and one-click "Mark paid"
 - Payment plans (pay in 2, 3 or 4 parts)
 - "Send reminder" opens a ready-made email (or text)
-- Printable advisor report
+- Printable advisor report, plus a .csv download for Excel
 
 **Built with:** plain HTML/CSS/JavaScript, Supabase (database + login), Netlify (hosting).
 
